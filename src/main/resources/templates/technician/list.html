@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <section class="page-title">
+        <div>
+            <h1>维修人员管理</h1>
+            <p>维护维修人员、所属站点和维修技能。</p>
+        </div>
+    </section>
+
+    <section class="card" sec:authorize="hasAnyRole('ADMIN', 'DISPATCHER')">
+        <h2 th:text="${technician.id == null ? '新增维修人员' : '编辑维修人员'}">新增维修人员</h2>
+        <form th:action="@{/technicians/save}" th:object="${technician}" method="post">
+            <input type="hidden" th:field="*{id}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="technicianName">姓名</label>
+                    <input id="technicianName" th:field="*{technicianName}" required>
+                    <span class="muted" th:errors="*{technicianName}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="phone">联系电话</label>
+                    <input id="phone" th:field="*{phone}">
+                </div>
+                <div class="form-group">
+                    <label for="stationId">所属站点</label>
+                    <select id="stationId" th:field="*{stationId}">
+                        <option value="">请选择站点</option>
+                        <option th:each="station : ${stations}"
+                                th:value="${station.id}"
+                                th:text="${station.stationName}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="status">工作状态</label>
+                    <select id="status" th:field="*{status}">
+                        <option value="AVAILABLE">空闲</option>
+                        <option value="BUSY">忙碌</option>
+                        <option value="OFF_DUTY">休息</option>
+                    </select>
+                </div>
+                <div class="form-group full">
+                    <label for="skill">维修技能</label>
+                    <input id="skill" th:field="*{skill}" placeholder="例如：空调、冰箱、洗衣机">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit">保存维修人员</button>
+                <a class="btn btn-secondary" th:href="@{/technicians}">取消编辑</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>维修人员列表</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>编号</th>
+                    <th>姓名</th>
+                    <th>联系电话</th>
+                    <th>所属站点</th>
+                    <th>维修技能</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="technician : ${technicians}">
+                    <td th:text="${technician.id}"></td>
+                    <td th:text="${technician.technicianName}"></td>
+                    <td th:text="${technician.phone}"></td>
+                    <td th:text="${technician.stationName}"></td>
+                    <td th:text="${technician.skill}"></td>
+                    <td th:text="${technician.status}"></td>
+                    <td>
+                        <div class="actions" sec:authorize="hasAnyRole('ADMIN', 'DISPATCHER')">
+                            <a th:href="@{/technicians(editId=${technician.id})}">编辑</a>
+                            <form th:action="@{/technicians/{id}/delete(id=${technician.id})}" method="post" class="inline-form"
+                                  onsubmit="return confirm('确定删除该维修人员吗？');">
+                                <button type="submit" class="btn-danger btn-small">删除</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(technicians)}">
+                    <td colspan="7" class="muted">暂无维修人员数据</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

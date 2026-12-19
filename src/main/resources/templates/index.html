@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <section class="page-title">
+        <div>
+            <h1>工作台</h1>
+            <p>欢迎您，<span th:text="${realName}">用户</span>。以下是当前工单概况。</p>
+        </div>
+        <a class="btn" th:href="@{/orders/new}" sec:authorize="hasAnyRole('ADMIN', 'DISPATCHER')">新建工单</a>
+    </section>
+
+    <section class="stats">
+        <div class="stat">
+            <div class="label">工单总数</div>
+            <div class="value" th:text="${totalOrders}">0</div>
+        </div>
+        <div class="stat">
+            <div class="label">待派单</div>
+            <div class="value" th:text="${pendingAssign}">0</div>
+        </div>
+        <div class="stat">
+            <div class="label">维修中</div>
+            <div class="value" th:text="${repairing}">0</div>
+        </div>
+        <div class="stat">
+            <div class="label">待返款</div>
+            <div class="value" th:text="${pendingPayment}">0</div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="page-title">
+            <h2>最近工单</h2>
+            <a th:href="@{/orders}">查看全部</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>工单编号</th>
+                    <th>客户</th>
+                    <th>家电</th>
+                    <th>故障描述</th>
+                    <th>状态</th>
+                    <th>创建时间</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="order : ${recentOrders}">
+                    <td th:text="${order.orderNo}"></td>
+                    <td th:text="${order.customerName}"></td>
+                    <td th:text="${order.applianceType}"></td>
+                    <td th:text="${order.faultDescription}"></td>
+                    <td><span class="badge" th:text="${order.statusName}"></span></td>
+                    <td th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                    <td><a th:href="@{/orders/{id}(id=${order.id})}">详情</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(recentOrders)}">
+                    <td colspan="7" class="muted">暂无工单数据</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

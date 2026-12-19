@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <section class="page-title">
+        <div>
+            <h1>客户管理</h1>
+            <p>维护客户联系方式，工单可选择对应客户。</p>
+        </div>
+    </section>
+
+    <section class="card" sec:authorize="hasAnyRole('ADMIN', 'DISPATCHER')">
+        <h2 th:text="${customer.id == null ? '新增客户' : '编辑客户'}">新增客户</h2>
+        <form th:action="@{/customers/save}" th:object="${customer}" method="post">
+            <input type="hidden" th:field="*{id}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="customerName">客户姓名</label>
+                    <input id="customerName" th:field="*{customerName}" required>
+                    <span class="muted" th:errors="*{customerName}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="phone">联系电话</label>
+                    <input id="phone" th:field="*{phone}" required>
+                    <span class="muted" th:errors="*{phone}"></span>
+                </div>
+                <div class="form-group full">
+                    <label for="address">地址</label>
+                    <input id="address" th:field="*{address}">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit">保存客户</button>
+                <a class="btn btn-secondary" th:href="@{/customers}">取消编辑</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>客户列表</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>编号</th>
+                    <th>客户姓名</th>
+                    <th>联系电话</th>
+                    <th>地址</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="customer : ${customers}">
+                    <td th:text="${customer.id}"></td>
+                    <td th:text="${customer.customerName}"></td>
+                    <td th:text="${customer.phone}"></td>
+                    <td th:text="${customer.address}"></td>
+                    <td>
+                        <div class="actions" sec:authorize="hasAnyRole('ADMIN', 'DISPATCHER')">
+                            <a th:href="@{/customers(editId=${customer.id})}">编辑</a>
+                            <form th:action="@{/customers/{id}/delete(id=${customer.id})}" method="post" class="inline-form"
+                                  onsubmit="return confirm('确定删除该客户吗？');">
+                                <button type="submit" class="btn-danger btn-small">删除</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(customers)}">
+                    <td colspan="5" class="muted">暂无客户数据</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

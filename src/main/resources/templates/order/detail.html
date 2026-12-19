@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <section class="page-title">
+        <div>
+            <h1>工单详情</h1>
+            <p th:text="${order.orderNo}"></p>
+        </div>
+        <div class="actions">
+            <a class="btn btn-secondary" th:href="@{/orders}">返回列表</a>
+            <a class="btn" th:href="@{/orders/{id}/edit(id=${order.id})}"
+               sec:authorize="hasAnyRole('ADMIN', 'DISPATCHER')">编辑工单</a>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>基本信息</h2>
+        <div class="detail-grid">
+            <div class="label">客户姓名</div>
+            <div th:text="${order.customerName}"></div>
+            <div class="label">家电类型</div>
+            <div th:text="${order.applianceType}"></div>
+            <div class="label">品牌</div>
+            <div th:text="${order.brand}"></div>
+            <div class="label">故障描述</div>
+            <div th:text="${order.faultDescription}"></div>
+            <div class="label">维修站点</div>
+            <div th:text="${order.stationName}"></div>
+            <div class="label">维修人员</div>
+            <div th:text="${order.technicianName}"></div>
+            <div class="label">保修类型</div>
+            <div th:text="${order.warrantyTypeName}"></div>
+            <div class="label">当前状态</div>
+            <div><span class="badge" th:text="${order.statusName}"></span></div>
+            <div class="label">维修说明</div>
+            <div th:text="${order.repairDescription}"></div>
+            <div class="label">费用</div>
+            <div th:text="${#numbers.formatDecimal(order.amount, 0, 2)} + ' 元'"></div>
+            <div class="label">备注</div>
+            <div th:text="${order.remark}"></div>
+            <div class="label">创建时间</div>
+            <div th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm:ss')}"></div>
+        </div>
+    </section>
+
+    <section class="card" sec:authorize="hasAnyRole('ADMIN', 'DISPATCHER', 'TECHNICIAN', 'FINANCE')">
+        <h2>状态流转</h2>
+        <div th:if="${#lists.isEmpty(nextStatuses)}" class="muted">当前工单已结束，无可执行操作。</div>
+        <form th:each="next : ${nextStatuses}"
+              th:action="@{/orders/{id}/transition(id=${order.id})}" method="post" class="card">
+            <input type="hidden" name="targetStatus" th:value="${next.code}">
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label>目标状态</label>
+                    <div>变更为：<strong th:text="${next.label}"></strong></div>
+                </div>
+                <div class="form-group full" th:if="${next.code == 'REPAIRING'}">
+                    <label for="technicianId">选择维修人员</label>
+                    <select id="technicianId" name="technicianId" required>
+                        <option value="">请选择维修人员</option>
+                        <option th:each="technician : ${technicians}"
+                                th:value="${technician.id}"
+                                th:text="${technician.technicianName + ' / ' + technician.stationName}"></option>
+                    </select>
+                </div>
+                <div class="form-group full">
+                    <label for="content">操作备注</label>
+                    <input id="content" name="content" placeholder="例如：已收件、维修完成、返款完成">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit">确认变更</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>操作日志</h2>
+        <ul class="timeline">
+            <li th:each="log : ${logs}">
+                <div>
+                    <strong th:text="${log.operatorName ?: '系统'}"></strong>
+                    <span class="muted"
+                          th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm:ss')}"></span>
+                </div>
+                <div th:text="${log.content}"></div>
+                <div class="muted" th:text="${log.fromStatus + ' → ' + log.toStatus}"></div>
+            </li>
+            <li th:if="${#lists.isEmpty(logs)}" class="muted">暂无操作日志</li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+<main class="container error-page">
+    <h1>403</h1>
+    <p class="muted">您当前的角色没有权限执行此操作。</p>
+    <a class="btn" th:href="@{/}">返回工作台</a>
+</main>
+</body>
+</html>

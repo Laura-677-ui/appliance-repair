@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <section class="page-title">
+        <div>
+            <h1>用户管理</h1>
+            <p>查看系统账号、角色和启用状态。</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>编号</th>
+                    <th>用户名</th>
+                    <th>姓名</th>
+                    <th>电话</th>
+                    <th>角色</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="user : ${users}">
+                    <td th:text="${user.id}"></td>
+                    <td th:text="${user.username}"></td>
+                    <td th:text="${user.realName}"></td>
+                    <td th:text="${user.phone}"></td>
+                    <td th:text="${user.roleNames}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${user.status == 1 ? 'badge-success' : 'badge-danger'}"
+                              th:text="${user.status == 1 ? '启用' : '停用'}"></span>
+                    </td>
+                    <td>
+                        <form th:action="@{/users/{id}/toggle-status(id=${user.id})}" method="post" class="inline-form">
+                            <button type="submit" class="btn-small"
+                                    th:classappend="${user.status == 1 ? 'btn-danger' : ''}"
+                                    th:text="${user.status == 1 ? '停用' : '启用'}"></button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

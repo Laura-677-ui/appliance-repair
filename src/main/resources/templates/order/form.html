@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container">
+    <section class="page-title">
+        <div>
+            <h1 th:text="${order.id == null ? '新建工单' : '编辑工单'}">新建工单</h1>
+            <p>工单状态请在详情页按业务流程变更。</p>
+        </div>
+        <a class="btn btn-secondary" th:href="@{/orders}">返回列表</a>
+    </section>
+
+    <section class="card">
+        <form th:action="@{/orders/save}" th:object="${order}" method="post">
+            <input type="hidden" th:field="*{id}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="customerId">客户</label>
+                    <select id="customerId" th:field="*{customerId}" required>
+                        <option value="">请选择客户</option>
+                        <option th:each="customer : ${customers}"
+                                th:value="${customer.id}"
+                                th:text="${customer.customerName + ' / ' + customer.phone}"></option>
+                    </select>
+                    <span class="muted" th:errors="*{customerId}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="stationId">维修站点</label>
+                    <select id="stationId" th:field="*{stationId}">
+                        <option value="">请选择站点</option>
+                        <option th:each="station : ${stations}"
+                                th:value="${station.id}"
+                                th:text="${station.stationName}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="applianceType">家电类型</label>
+                    <input id="applianceType" th:field="*{applianceType}" placeholder="例如：空调、冰箱、洗衣机" required>
+                    <span class="muted" th:errors="*{applianceType}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="brand">品牌</label>
+                    <input id="brand" th:field="*{brand}" placeholder="例如：格力、海尔">
+                </div>
+
+                <div class="form-group full">
+                    <label for="faultDescription">故障描述</label>
+                    <textarea id="faultDescription" th:field="*{faultDescription}" required></textarea>
+                    <span class="muted" th:errors="*{faultDescription}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="warrantyType">保修类型</label>
+                    <select id="warrantyType" th:field="*{warrantyType}">
+                        <option th:each="option : ${warrantyOptions}"
+                                th:value="${option.value}"
+                                th:text="${option.label}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="amount">费用（元）</label>
+                    <input id="amount" th:field="*{amount}" type="number" step="0.01" min="0">
+                </div>
+
+                <div class="form-group full">
+                    <label for="repairDescription">维修说明</label>
+                    <textarea id="repairDescription" th:field="*{repairDescription}"></textarea>
+                </div>
+
+                <div class="form-group full">
+                    <label for="remark">备注</label>
+                    <textarea id="remark" th:field="*{remark}"></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit">保存工单</button>
+                <a class="btn btn-secondary" th:href="@{/orders}">取消</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>
