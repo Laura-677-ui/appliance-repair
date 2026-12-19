@@ -145,3 +145,11 @@ src/main/resources/
 ```bash
 mvn test
 ```
+## 界面预览
+
+![登录页](screenshots/login.png)
+![工作台](screenshots/dashboard.png)
+![工单管理](screenshots/order-list.png)
+![新建工单](screenshots/order-form.png)
+![用户管理](screenshots/user-list.png)
+![站点管理](screenshots/station-list.png)
