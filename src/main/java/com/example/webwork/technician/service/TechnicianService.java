@@ -8,6 +8,8 @@ import com.example.webwork.station.mapper.StationMapper;
 import com.example.webwork.technician.entity.Technician;
 import com.example.webwork.technician.mapper.TechnicianMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,6 +22,7 @@ public class TechnicianService {
     private final StationMapper stationMapper;
     private final WorkOrderMapper workOrderMapper;
 
+    @Cacheable(cacheNames = "technicianList")
     public List<Technician> findAll() {
         List<Technician> list = technicianMapper.selectList(new LambdaQueryWrapper<Technician>()
                 .orderByAsc(Technician::getId));
@@ -36,6 +39,7 @@ public class TechnicianService {
         return technician;
     }
 
+    @CacheEvict(cacheNames = "technicianList", allEntries = true)
     public void save(Technician technician) {
         if (technician.getStationId() != null && stationMapper.selectById(technician.getStationId()) == null) {
             throw new BusinessException("所选站点不存在");
@@ -47,6 +51,7 @@ public class TechnicianService {
         }
     }
 
+    @CacheEvict(cacheNames = "technicianList", allEntries = true)
     public void delete(Long id) {
         if (workOrderMapper.selectCount(new LambdaQueryWrapper<WorkOrder>()
                 .eq(WorkOrder::getTechnicianId, id)) > 0) {

@@ -3,6 +3,7 @@ package com.example.webwork.order.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.example.webwork.common.config.RabbitConfig;
 import com.example.webwork.common.exception.BusinessException;
 import com.example.webwork.customer.entity.Customer;
 import com.example.webwork.customer.mapper.CustomerMapper;
@@ -14,6 +15,8 @@ import com.example.webwork.order.mapper.WorkOrderMapper;
 import com.example.webwork.technician.entity.Technician;
 import com.example.webwork.technician.mapper.TechnicianMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class OrderService {
@@ -31,6 +35,7 @@ public class OrderService {
     private final WorkOrderLogMapper workOrderLogMapper;
     private final CustomerMapper customerMapper;
     private final TechnicianMapper technicianMapper;
+    private final RabbitTemplate rabbitTemplate;
 
     private static final Map<OrderStatus, Set<OrderStatus>> ALLOWED_TRANSITIONS = Map.of(
             OrderStatus.PENDING_RECEIVE, Set.of(OrderStatus.RECEIVED, OrderStatus.CANCELLED),
@@ -71,6 +76,7 @@ public class OrderService {
             order.setAmount(order.getAmount() == null ? java.math.BigDecimal.ZERO : order.getAmount());
             workOrderMapper.insert(order);
             writeLog(order.getId(), operatorId, null, order.getStatus(), "创建工单");
+            sendOrderCreatedMessage(order);
         } else {
             WorkOrder old = getDetail(order.getId());
             order.setOrderNo(old.getOrderNo());
@@ -144,6 +150,16 @@ public class OrderService {
         log.setContent(content);
         log.setCreatedAt(LocalDateTime.now());
         workOrderLogMapper.insert(log);
+    }
+
+    private void sendOrderCreatedMessage(WorkOrder order) {
+        try {
+            rabbitTemplate.convertAndSend(RabbitConfig.EXCHANGE, RabbitConfig.ROUTING_KEY,
+                    "新工单已创建：" + order.getOrderNo());
+            log.info("【RabbitMQ】已发送工单创建消息，工单号：{}", order.getOrderNo());
+        } catch (Exception ex) {
+            log.warn("工单消息发送失败：{}", ex.getMessage());
+        }
     }
 
     private String generateOrderNo() {

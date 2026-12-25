@@ -7,6 +7,8 @@ import com.example.webwork.customer.mapper.CustomerMapper;
 import com.example.webwork.order.entity.WorkOrder;
 import com.example.webwork.order.mapper.WorkOrderMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,6 +20,7 @@ public class CustomerService {
     private final CustomerMapper customerMapper;
     private final WorkOrderMapper workOrderMapper;
 
+    @Cacheable(cacheNames = "customerList")
     public List<Customer> findAll() {
         return customerMapper.selectList(new LambdaQueryWrapper<Customer>()
                 .orderByDesc(Customer::getId));
@@ -31,6 +34,7 @@ public class CustomerService {
         return customer;
     }
 
+    @CacheEvict(cacheNames = "customerList", allEntries = true)
     public void save(Customer customer) {
         if (customer.getId() == null) {
             customerMapper.insert(customer);
@@ -39,6 +43,7 @@ public class CustomerService {
         }
     }
 
+    @CacheEvict(cacheNames = "customerList", allEntries = true)
     public void delete(Long id) {
         if (workOrderMapper.selectCount(new LambdaQueryWrapper<WorkOrder>()
                 .eq(WorkOrder::getCustomerId, id)) > 0) {

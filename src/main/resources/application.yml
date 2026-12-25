@@ -4,6 +4,11 @@ server:
 spring:
   application:
     name: repair-work
+  rabbitmq:
+    host: 127.0.0.1
+    port: 5672
+    username: guest
+    password: guest
   datasource:
     url: jdbc:mysql://127.0.0.1:3306/repair_work?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
     username: root
@@ -37,3 +42,6 @@ mybatis-plus:
 logging:
   level:
     com.example.webwork: debug
+jwt:
+  secret: webwork-jwt-secret-key-2026-repair-work-0123456789
+  expire-minutes: 120

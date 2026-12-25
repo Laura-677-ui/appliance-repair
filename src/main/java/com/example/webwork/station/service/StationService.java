@@ -7,6 +7,8 @@ import com.example.webwork.station.mapper.StationMapper;
 import com.example.webwork.technician.mapper.TechnicianMapper;
 import com.example.webwork.order.mapper.WorkOrderMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,6 +21,7 @@ public class StationService {
     private final TechnicianMapper technicianMapper;
     private final WorkOrderMapper workOrderMapper;
 
+    @Cacheable(cacheNames = "stationList")
     public List<Station> findAll() {
         return stationMapper.selectList(new LambdaQueryWrapper<Station>()
                 .orderByAsc(Station::getId));
@@ -32,6 +35,7 @@ public class StationService {
         return station;
     }
 
+    @CacheEvict(cacheNames = "stationList", allEntries = true)
     public void save(Station station) {
         Long count = stationMapper.selectCount(new LambdaQueryWrapper<Station>()
                 .eq(Station::getStationName, station.getStationName())
@@ -46,6 +50,7 @@ public class StationService {
         }
     }
 
+    @CacheEvict(cacheNames = "stationList", allEntries = true)
     public void delete(Long id) {
         if (technicianMapper.selectCount(new LambdaQueryWrapper<com.example.webwork.technician.entity.Technician>()
                 .eq(com.example.webwork.technician.entity.Technician::getStationId, id)) > 0) {
